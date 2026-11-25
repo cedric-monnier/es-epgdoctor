@@ -6,6 +6,13 @@ instruction explicite de Cédric. Le numéro affiché dans le pied de page
 de l'app (`src/version.js`) doit toujours correspondre à la dernière
 entrée ci-dessous.
 
+## 1.10.86 — `models/programs.js` découpé en quatre fichiers (aucun changement de comportement)
+
+Suite de la demande de Cédric (2026-11-25) : « je suis soucieux sur la taille des fichiers, on avait essayé d'être bien modulaire dans ce dev ».
+- `src/models/programs.js` (1 313 lignes) devient une façade de 20 lignes qui ré-exporte quatre fichiers : `programs-write.js` (95 lignes, `insertPrograms`), `programs-read.js` (533, lecture par fenêtre, dédoublonnage par cluster, résolution des chevauchements et leurs réglages `LOOP_CLUSTER_SPLIT` / `OVERLAP_TOLERANCE_MS`), `programs-stats.js` (237, stats de la base, dernières dates d'EPG, libellés, repères as-run) et `programs-cleanup.js` (457, rétention, doublons, relevés redondants).
+- Code déplacé tel quel : les 25 exports sont les mêmes, tous les `import ... from '../models/programs.js'` restent valables, aucun appelant ni test modifié.
+- Les 230 scripts de vérification et `test.mjs` passent sans changement.
+
 ## 1.10.85 — Générateur du client découpé en un fichier par module (aucun changement visible)
 
 Cédric, 2026-11-25 : « je suis soucieux sur la taille des fichiers, on avait essayé d'être bien modulaire dans ce dev ».
