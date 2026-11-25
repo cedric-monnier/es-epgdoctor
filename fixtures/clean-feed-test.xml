@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tv source-info-name="Clean Feed Test">
+  <channel id="clean1"><display-name>Clean Channel</display-name></channel>
+  <programme start="2026-08-21T10:00:00.000+0000" stop="2026-08-21T10:30:00.000+0000" channel="clean1">
+    <title lang="en">A Real Program</title>
+    <desc lang="en">A perfectly valid description.</desc>
+    <category lang="en">Documentary</category>
+  </programme>
+  <programme start="2026-08-21T10:30:00.000+0000" stop="2026-08-21T11:00:00.000+0000" channel="clean1">
+    <title lang="en">Another Real Program</title>
+    <desc lang="en">Another valid description.</desc>
+    <category lang="en">News</category>
+  </programme>
+</tv>

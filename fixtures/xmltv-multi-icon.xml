@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE tv SYSTEM "xmltv.dtd"> 
+<tv date="2026-08-20" source-info-name="Radio Times" generator-info-name="XMLTV" generator-info-url="http://membled.com/pwork/apps/xmltv/">
+    <channel id="amg00861c22"><display-name lang="en">InWild HD</display-name><url>uri://InWild HD</url><icon src="https://d31l2nn7dlh4li.cloudfront.net/Images/903f31cd-8567-4d74-8875-f17ff42983df.png" width="1920" height="1080"></icon></channel>
+<programme start="2026-08-19T00:35:28.000+0000" stop="2026-08-19T01:09:18.000+0000" channel="amg00861c22"><title lang="en">Orphans of the Wild S1 - "The Big Relocate"</title>
+    <sub-title lang="en">The Big Relocate</sub-title>
+        <desc lang="en">Three adult lions and two wild leopards must swap enclosures, a dangerous exercise and if things can go wrong, they will.</desc>
+                <category lang="en">Sciences</category>        <category lang="en">Animals/Wildlife</category>        <category lang="en">NON-FICTION/INFORMATION</category>
+        <language>English</language>
+        <orig-language>English</orig-language>
+<icon src="https://d31l2nn7dlh4li.cloudfront.net/Images/903f31cd-8567-4d74-8875-f17ff42983df.png" width="1920" height="1080"/>
+                <date>20110101</date>
+        <length units="minutes">33</length>
+        <length units="seconds">2030</length>
+        <episode-num system="xmltv_ns">0.4.0</episode-num>
+        <episode-num system="onscreen">5</episode-num>
+        <episode-num system="assetID">IN00005268_01_0005_IN_B1_V_ENG_OV_S_HD_SDR</episode-num>
+        <rating system="TVPG">
+            <value>TV-G</value>
+        </rating>
+        <video><present>yes</present><colour>yes</colour><quality>1920x1080</quality></video>
+        <audio><present>yes</present><stereo>stereo</stereo></audio>
+        <previously-shown/>
+    <premiere>N</premiere>
+    </programme>
+<programme start="2026-08-19T02:17:18.000+0000" stop="2026-08-19T02:44:56.000+0000" channel="amg00861c22"><title lang="en">To The Rescue S1 - "In the Nick of Time"</title>
+    <sub-title lang="en">In the Nick of Time</sub-title>
+        <desc lang="en">Celebrate the heroes who band together during crises to pull shelter dogs out of danger and into loving arms just before it's too late.</desc>
+                <category lang="en">Sciences</category>        <category lang="en">Animals/Wildlife</category>        <category lang="en">NON-FICTION/INFORMATION</category>
+        <language>English</language>
+        <orig-language>English</orig-language>
+<icon src="https://d31l2nn7dlh4li.cloudfront.net/amg00861/asset_artifacts/image/fetch_media/6fcf3bb4892dea55/IN78611265_01_0000_Logo_1920x2880.jpg" width="1920" height="2880"/><icon src="https://d31l2nn7dlh4li.cloudfront.net/amg00861/asset_artifacts/image/fetch_media/cdbcd96a8ba9c0f7/IN78611265_01_0000_Clean_1920x2880.jpg" width="1920" height="2880"/><icon src="https://d31l2nn7dlh4li.cloudfront.net/amg00861/asset_artifacts/image/fetch_media/fb0afd743cb72a8f/IN78611265_01_0000_Title_3840x2160.jpg" width="1920" height="1080"/><icon src="https://d31l2nn7dlh4li.cloudfront.net/amg00861/asset_artifacts/image/fetch_media/5908e0aae5308d4f/IN78611265_01_0000_Title_1920x2880.jpg" width="1920" height="2880"/><icon src="https://d31l2nn7dlh4li.cloudfront.net/amg00861/asset_artifacts/image/fetch_media/bdae9fb8af8e1357/IN78611265_01_0000_Logo_3840x2160.jpg" width="1920" height="1080"/><icon src="https://d31l2nn7dlh4li.cloudfront.net/amg00861/asset_artifacts/image/fetch_media/370c5872aa1ef2ba/IN78611265_01_0007_Episodic_3840x2160.jpg" width="3840" height="2160"/>
+        <length units="minutes">27</length>
+        <length units="seconds">1658</length>
+        <episode-num system="xmltv_ns">0.6.0</episode-num>
+        <episode-num system="onscreen">7</episode-num>
+        <episode-num system="assetID">IN78611265_01_0007_IN_A1_V_ENG_OV_S_HD_SDR</episode-num>
+        <rating system="TVPG">
+            <value>TV-G</value>
+        </rating>
+        <video><present>yes</present><colour>yes</colour><quality>1920x1080</quality></video>
+        <audio><present>yes</present><stereo>stereo</stereo></audio>
+        <previously-shown/>
+    <premiere>N</premiere>
+    </programme>
+</tv>

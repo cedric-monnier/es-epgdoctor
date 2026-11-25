@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tv date="2026-08-21" source-info-name="Canal 32 Playout" generator-info-name="XMLTV">
+  <channel id="CANAL32">
+    <display-name lang="fr">Canal 32</display-name>
+  </channel>
+  <programme start="2026-08-21T12:00:00.000+0200" stop="2026-08-21T12:06:00.000+0200" channel="CANAL32">
+    <id>epg_6a879fcf88e47</id>
+    <rating>3</rating>
+    <genre lang="en">NA</genre>
+    <title lang="fr">Flash</title>
+    <subtitle lang="fr">Flash du vendredi 21 août 2026</subtitle>
+    <desc lang="fr">f</desc>
+    <category lang="fr">actu</category>
+    <language lang="fr">Français</language>
+    <date>20260821</date>
+  </programme>
+  <programme start="2026-08-21T12:06:00.000+0200" stop="2026-08-21T12:07:00.000+0200" channel="CANAL32">
+    <id>recZskTaK0ItyJsC5</id>
+    <rating>3</rating>
+    <genre lang="en">NA</genre>
+    <title lang="fr">La Météo</title>
+    <subtitle lang="fr">Demain le vendredi 21 août</subtitle>
+    <desc lang="fr">Chaque jour, prévisions météo départementales et nationales.</desc>
+    <category lang="fr">actu</category>
+    <length units="minutes">1</length>
+  </programme>
+  <programme start="2026-08-21T12:07:00.000+0200" stop="2026-08-21T12:07:00.000+0200" channel="CANAL32">
+    <id>rec6W7b7yb1LhIgu6</id>
+    <rating>3</rating>
+    <genre lang="en">Society</genre>
+    <title lang="fr">Éphéméride</title>
+    <subtitle lang="fr">Permanent</subtitle>
+    <desc lang="fr">Permanent</desc>
+    <category lang="fr">Société</category>
+    <length units="minutes">1</length>
+  </programme>
+  <programme start="2026-08-21T12:43:00.000+0200" stop="2026-08-21T12:50:00.000+0200" channel="CANAL32">
+    <id>recXNcqS8EKapdegM</id>
+    <rating>3</rating>
+    <genre lang="en">NA</genre>
+    <title lang="fr">Le Jardin de Nathalie</title>
+    <subtitle lang="fr">Les plantes vivaces peu exigeantes en eau</subtitle>
+    <desc lang="fr">Une émission réalisée en partenariat avec les Serres de l'Ardille.</desc>
+    <category lang="fr">Loisirs</category>
+    <length units="minutes">4</length>
+  </programme>
+</tv>

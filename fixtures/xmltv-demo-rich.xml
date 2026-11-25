@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tv date="2026-08-21" source-info-name="Demo Provider">
+  <channel id="demoChan"><display-name lang="en">Demo Channel HD</display-name></channel>
+
+  <programme start="2026-08-21T06:00:00.000+0000" stop="2026-08-21T06:30:00.000+0000" channel="demoChan">
+    <title lang="en">Morning Briefing</title>
+    <desc lang="en">Daily news roundup.</desc>
+    <category lang="en">News</category>
+    <language>English</language>
+    <icon src="https://example.com/morning.jpg" width="1920" height="1080"/>
+    <rating system="TVPG"><value>TV-G</value></rating>
+  </programme>
+
+  <programme start="2026-08-21T06:30:00.000+0000" stop="2026-08-21T07:00:00.000+0000" channel="demoChan">
+    <title lang="en">Wild Frontier S1 - "The Big Relocate"</title>
+    <sub-title lang="en">The Big Relocate</sub-title>
+    <desc lang="en">Wildlife rangers move a herd to safety.</desc>
+    <category lang="en">Documentary</category>
+    <category lang="en">Nature</category>
+    <language>English</language>
+    <icon src="https://example.com/wild1.jpg" width="1920" height="1080"/>
+    <episode-num system="xmltv_ns">0.0.0</episode-num>
+  </programme>
+
+  <programme start="2026-08-21T07:00:00.000+0000" stop="2026-08-21T08:00:00.000+0000" channel="demoChan">
+    <title lang="en">Wild Frontier S1 - "New Beginnings"</title>
+    <sub-title lang="en">New Beginnings</sub-title>
+    <desc lang="en">The herd settles into its new territory.</desc>
+    <category lang="en">Documentary</category>
+    <category lang="en">Nature</category>
+    <language>English</language>
+    <icon src="https://example.com/wild2.jpg" width="1920" height="1080"/>
+    <episode-num system="xmltv_ns">0.1.0</episode-num>
+  </programme>
+
+  <programme start="2026-08-21T08:00:00.000+0000" stop="2026-08-21T08:15:00.000+0000" channel="demoChan">
+    <title lang="en">Quick Quiz</title>
+    <desc lang="en">Rapid-fire trivia segment.</desc>
+    <category lang="en">Game Show</category>
+    <language>English</language>
+    <icon src="https://example.com/quiz.jpg" width="1920" height="1080"/>
+  </programme>
+
+  <programme start="2026-08-21T08:15:00.000+0000" stop="2026-08-21T09:15:00.000+0000" channel="demoChan">
+    <title lang="en">Deep Ocean Chronicles</title>
+    <desc lang="en">A feature-length dive into abyssal ecosystems.</desc>
+    <category lang="en">Documentary</category>
+    <category lang="en">Sciences</category>
+    <language>English</language>
+    <icon src="https://example.com/ocean.jpg" width="1920" height="1080"/>
+  </programme>
+
+  <programme start="2026-08-21T09:30:00.000+0000" stop="2026-08-21T10:00:00.000+0000" channel="demoChan">
+    <title lang="en">Morning Briefing</title>
+    <desc lang="en">Daily news roundup.</desc>
+    <category lang="en">News</category>
+    <language>English</language>
+    <icon src="https://example.com/morning.jpg" width="1920" height="1080"/>
+    <rating system="TVPG"><value>TV-G</value></rating>
+  </programme>
+
+  <programme start="2026-08-21T10:00:00.000+0000" stop="2026-08-21T10:00:00.000+0000" channel="demoChan">
+    <title lang="en">Broken Slot Ticker</title>
+    <desc lang="en">Zero-length entry to exercise the error KPI.</desc>
+    <category lang="en">Other</category>
+    <language>English</language>
+  </programme>
+</tv>

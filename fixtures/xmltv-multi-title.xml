@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tv date="2026-08-20" source-info-name="Test Feed" generator-info-name="XMLTV">
+  <channel id="test1">
+    <display-name lang="en">Test Channel</display-name>
+  </channel>
+  <programme start="2026-08-19T00:00:00.000+0000" stop="2026-08-19T00:30:00.000+0000" channel="test1">
+    <title lang="en">English Title</title>
+    <title lang="fr">Titre Français</title>
+    <desc lang="en">English description.</desc>
+    <desc lang="fr">Description française.</desc>
+    <icon src="https://example.com/one.jpg" width="1920" height="1080"/>
+  </programme>
+</tv>

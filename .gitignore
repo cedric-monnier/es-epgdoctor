@@ -1,0 +1,12 @@
+node_modules/
+.wrangler/
+.DS_Store
+.dev.vars
+.env
+.env.*
+# livrables et documents hors code
+*.zip
+*.docx
+*.pptx
+*.rtf
+d1-dump-*.sql

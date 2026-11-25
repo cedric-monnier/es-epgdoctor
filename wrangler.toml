@@ -1,0 +1,200 @@
+name = "es-epgdoctor"
+main = "src/index.js"
+compatibility_date = "2025-01-01"
+compatibility_flags = ["nodejs_compat"]
+
+# 1.10.53 : placement intelligent retiré (ajouté en 1.10.43 quand D1 était à Séoul) ; la base est en WEUR depuis
+# la 1.10.50, le Worker n'a plus rien à rapprocher. Retour arrière : remettre [placement] mode = "smart".
+
+# User records (tokens, active/inactive, last-used).
+[[kv_namespaces]]
+binding = "EPGDOCTOR_USERS"
+id = "4566d4167ae54a4fa2c57ee377e838c8"
+preview_id = "5952e49bc08d4f2682eae9b16954b9bd"
+
+# Every analyzed program, persisted (see migrations/0001_init.sql).
+# Provision once:
+#   wrangler d1 create es-epgdoctor-programs --config wrangler.toml
+#   # paste the returned database_id below
+#   wrangler d1 execute es-epgdoctor-programs --config wrangler.toml --remote --file=./migrations/0001_init.sql
+#   wrangler d1 execute es-epgdoctor-programs --config wrangler.toml --local --file=./migrations/0001_init.sql
+[[d1_databases]]
+binding = "DB"
+# 1.10.50 : base migrée à Séoul -> WEUR (Amsterdam). Retour arrière : database_name = "es-epgdoctor-programs",
+# database_id = "cab73379-ae24-4929-a97b-cc2b0f9392e9" (ancienne base, conservée une semaine).
+database_name = "es-epgdoctor-programs-eu"
+database_id = "d0c26e3d-044b-42c0-9599-4027e2d95bd4"
+
+# Two independent jobs, dispatched to the same scheduled() handler in
+# src/index.js and distinguished there by event.cron:
+#  - 03:00 UTC daily: retention cleanup (deletes rows older than 90 days)
+#  - 04:00 UTC daily: channel refresh (refetches every memorized channel's
+#    source URL — see routes/programs.js's refreshAllChannels). Run right
+#    after retention cleanup, not concurrently with it.
+#
+# Cédric, 2026-09-25: "le check peut etre quotidien sans pb, aucun besoin
+# toutes les heures car on peut le forcer si besoin" — the automated
+# refresh went back from hourly (1.9.5) to daily. Every real, current
+# use case is already covered without the hourly cadence: a person who
+# needs a channel refreshed right now already has the manual
+# "Actualiser" button (handleChannelRefresh, same runCheckAndPersist
+# pipeline), and the insert-only `programs` table (see the D1 section
+# in README.md) was accumulating a fresh, near-total-duplicate snapshot
+# of every channel's grid every single hour regardless of whether the
+# real EPG had actually changed — confirmed on production D1: across
+# the whole table, only ~215k of ~5.95M stored rows are genuinely
+# distinct (channel_id, start_at, end_at, title) slots, a ~27x
+# redundancy factor directly proportional to check frequency. Going
+# daily alone cuts that write volume (and the account's own D1 storage
+# growth) by the same ~24x this schedule change removes, independently
+# of any future write-time dedup work.
+#
+# Capped at MAX_CHANNELS_PER_CRON_RUN (routes/programs.js) — see that
+# constant's own comment for the full history (a lower cap once existed
+# purely to survive the free Workers plan's ~10ms CPU budget per
+# invocation; on the paid plan, a Cron Trigger's own CPU budget is 15
+# minutes instead, per Cloudflare's current docs — and a full run
+# across all 43 memorized channels finishes in ~2-3 minutes in
+# practice, so the cap is a pure safety margin, not a live constraint,
+# whether hourly or daily).
+# 30 * * * * : surveillance horaire (lib/watchdog.js) — tâche planifiée bloquée, chaîne non
+# actualisée depuis plus de 36 h, taille de la base D1 — avec une alerte Slack par changement d'état.
+# */5 * * * * : sonde de flux en direct (lib/stream-probe.js) — lit la playlist HLS de chaque chaîne
+# qui a une URL de lecteur, deux fois à quelques secondes d'écart, et alerte Slack après deux
+# échecs de suite (flux en panne, playlist figée ou vide). Chaque lecture de la playlist maître
+# ouvre une session SSAI côté Broadpeak : STREAM_PROBE_ENABLED = "0" la désactive.
+[triggers]
+crons = ["0 3 * * *", "0 4 * * *", "30 * * * *", "*/5 * * * *"]
+
+# Master key — always works, independently of whatever is in KV.
+# Set with:
+#   wrangler secret put DOCTOR_KEY --config wrangler.toml
+
+# Direct Worker-to-Worker binding for the Ad Server fill-rate
+# integration (lib/adserving-api.js). A plain fetch() from one
+# Cloudflare Worker to another Worker's public URL on the SAME
+# account/zone is blocked with Cloudflare error 1042 ("Workers cannot
+# fetch their own zone") — the exact error Cédric hit. A service
+# binding routes the request directly, worker-to-worker, without ever
+# touching the public network, avoiding that restriction entirely —
+# the same fix already applied to es-shoppable-mcp's own env.WIDGET
+# binding for the identical reason.
+[[services]]
+binding = "ADSERVING"
+service = "es-adserving"
+
+# Notifications Slack : es-slack est le seul Worker qui parle à Slack (il choisit le canal selon
+# `source`, ici "epgdoctor" -> #europa-epgdoctor). Aucun jeton ni webhook Slack dans ce Worker :
+# le binding est toute l'intégration (lib/slack.js). Si es-slack impose un secret NOTIFY_SECRET,
+# poser la même valeur ici : wrangler secret put SLACK_NOTIFY_SECRET --config wrangler.toml
+[[services]]
+binding = "SLACK"
+service = "es-slack"
+
+# Shared OKAST OAuth integration (see brief-epgdoctor-oauth-integration.md
+# and lib/oauth-jwt.js, lib/mcp-auth.js, routes/oauth-mcp-adapter.js).
+# Public config values — neither of these is a secret, both are safe
+# to commit. MCP_RESOURCE_URL must exactly match whatever value is
+# registered for this resource on the shared OAuth server's own
+# EPGDOCTOR_MCP_RESOURCE (their side, not this repo) — a mismatch
+# here fails every `aud` check silently rather than throwing, so it's
+# worth confirming byte-for-byte after either side changes.
+[vars]
+# 1.10.55 : URL normalisée. Rollback : remettre https://es-epgdoctor.cedric-monnier.workers.dev/mcp ICI ET dans EPGDOCTOR_MCP_RESOURCE (es-shoppable-oauth).
+MCP_RESOURCE_URL = "https://epg.europaspecials.eu/mcp"
+OAUTH_ISSUER_URL = "https://es-shoppable-oauth.cedric-monnier.workers.dev"
+# 1.10.48 : deux programmes ne sont concurrents que si leur recouvrement dépasse cette tolérance (ms) ; "0" = ancien comportement strict.
+OVERLAP_TOLERANCE_MS = "10000"
+# 1.10.49 : chaînes en boucle — un relevé n'a qu'une ligne par grappe de program_id ; "0" = ancien regroupement en chaîne.
+LOOP_CLUSTER_SPLIT = "1"
+
+# Cédric, 2026-09-03: "je voudrais pouvoir etre alerté quand une EPG
+# à moins d'une journée de data dans le futur." Checked every hourly
+# cron pass right after the channel refresh (lib/epg-runway-alert.js,
+# index.js's own scheduled() handler) — alerts by email only on real
+# state transitions, not every single hour a channel stays under the
+# threshold. Fill in both real values below before this can send
+# anything; both stay plain [vars] (not secrets) since neither is
+# sensitive, just easy to edit without a wrangler secret round-trip.
+# Limite de taille de la base D1 en Mo pour l'alerte Slack (70 % puis 90 %) : 500 sur le plan
+# gratuit, 10000 sur le plan payant. Valeur à adapter au plan réel du compte.
+D1_LIMIT_MB = "500"
+# "0" désactive la sonde de flux en direct (cron */5).
+STREAM_PROBE_ENABLED = "1"
+# Heure UTC du résumé quotidien Slack (6 = 8 h 30 Paris en été, 7 h 30 en hiver).
+DIGEST_UTC_HOUR = "6"
+ALERT_EMAIL_TO = "REPLACE-ME@example.com"
+ALERT_EMAIL_FROM = "hello@europaspecials.eu"
+
+# Cédric's own SMTP server (2026-09-03: "non ca n'a pas de sens
+# d'utiliser resend.com j'ai mon serveur d'emailing") — host/port/
+# username are plain [vars], not secrets, since none of them is
+# sensitive on their own; only the password below is. Sent via
+# worker-mailer (lib/email.js), a real SMTP client built specifically
+# for Cloudflare Workers' own outbound TCP socket support
+# (`cloudflare:sockets`) — contrary to some outdated claims that
+# Workers "can't do SMTP at all", verified against that library's own
+# current documentation before writing this. One hard platform
+# constraint, not something any code change can work around: Workers
+# cannot connect on port 25 — only 587 (STARTTLS) or 465 (implicit
+# TLS) work, so SMTP_PORT below must be one of those two.
+#
+# HOST/PORT below extracted from the es-click2 project's own real
+# source (2026-09-04, Cédric: "as tu peu extraire les parametres smtp
+# depuis l'autre developpement (click2)") — same Gandi account, same
+# worker-mailer dependency, same real SMTP need. SMTP_USERNAME below
+# is deliberately NOT filled in the same way — it's a real Cloudflare
+# secret on the es-click2 Worker itself (never present in that
+# project's own source code, confirmed by checking — its own
+# wrangler.jsonc comment says so explicitly: "Secrets SMTP Gandi
+# (SMTP_USER, SMTP_PASS)... à poser via wrangler secret put, jamais
+# en clair ici"), so nothing here could extract it even in principle.
+# es-click2's own EMAIL_FROM var ("hello@europaspecials.eu") is a
+# real, strong hint at what SMTP_USERNAME likely is too — Gandi
+# rejects a From address that doesn't match the authenticated account
+# (that project's own comment says so) — but confirm this is genuinely
+# the account Cédric wants epg-doctor sending as, rather than a
+# separate one, before filling it in below.
+SMTP_HOST = "mail.gandi.net"
+SMTP_PORT = "465"
+SMTP_USERNAME = "hello@europaspecials.eu"
+
+# The shared OAuth server's own ES256 public signing key (JWK JSON) —
+# public material by design (served at their own /.well-known/jwks.json),
+# held here as a secret purely for easy rotation without a redeploy,
+# not because it's confidential. Set with:
+#   wrangler secret put OAUTH_SIGNING_PUBLIC_JWK --config wrangler.toml
+# Paste the exact JSON object from their oauth-public.jwk (or
+# /.well-known/jwks.json's keys[0]) as the value — no other formatting.
+
+# The password for the SMTP account above (SMTP_USERNAME) — the one
+# genuinely sensitive piece of the EPG-runway alert email setup,
+# powering lib/email.js. Set with:
+#   wrangler secret put SMTP_PASSWORD --config wrangler.toml
+
+# Broadpeak.io's own Consumption API (lib/broadpeak.js) — Cédric,
+# 2026-09-25: "pour certaiones chaines, comme SPICA, nous avosn access
+# au SSAI qui insere donc les publicités. ca nous permettrai d'avoir
+# une granularité à l'heure." A single Bearer JWT, TENANT-WIDE (real
+# token decoded 2026-09-25: id "EPG-Doctor", tenantId 2720, grants
+# "all") — the SAME token authenticates every Broadpeak serviceId, so
+# this is genuinely one secret for the whole Worker, never a
+# per-channel credential. What DOES vary per channel is the
+# serviceId itself (e.g. Adrenaline/SPICA-1-RakutenTV = 75008),
+# entered once per channel via the admin UI's "Chaînes mémorisées"
+# panel (or PATCH /sources/:id with broadpeak_service_id) — see
+# models/sources.js's updateSourceBroadpeakServiceId. A channel with
+# no serviceId configured here simply has no SSAI heatmap available
+# (get_channel_ssai_heatmap / GET /channel-ssai-heatmap /
+# GET /v1/api/channels/ssai-heatmap all report ssai_configured:false
+# for it — a normal state, not an error, since not every channel goes
+# through Broadpeak's SSAI). Set with:
+#   wrangler secret put BROADPEAK_TOKEN --config wrangler.toml
+# Paste the raw Bearer token value (no "Bearer " prefix) as given by
+# Broadpeak/OKAST's own tenant setup.
+
+# Synchro des ad breaks depuis la grille de diffusion OKAST (lib/okast-adbreaks.js, cron de 04:00 UTC et
+# bouton « Synchroniser » de l'onglet Ads). Chaque chaîne reçoit son identifiant FAST et SA clé API OKAST
+# dans l'onglet Check (une clé est liée à une plateforme / organisation OKAST, les chaînes viennent de
+# plateformes différentes). Secret facultatif, clé de repli pour une chaîne sans clé propre :
+#   wrangler secret put OKAST_API_KEY --config wrangler.toml

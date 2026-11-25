@@ -1,0 +1,63 @@
+// 1.10.74 — audit MCP & REST : graphique d'appels par heure (API / MCP) + pages de taille choisie, pagination haut et bas.
+import { DatabaseSync } from 'node:sqlite';
+import { getAccessAuditStats, listAccessAudit } from '../src/models/access-audit.js';
+import { handleApiKeys } from '../src/routes/api-keys.js';
+import { API_MCP_JS } from '../src/frontend/client/api-mcp.js';
+import { TAB_API_MCP } from '../src/frontend/markup/tab-api-mcp.js';
+import { TAB_API_AUDIT } from '../src/frontend/markup/tab-api-audit.js';
+import { UTILS_JS } from '../src/frontend/client/utils.js';
+import { I18N_JS } from '../src/frontend/client/i18n.js';
+let f = 0; const ck = (l, c) => { console.log((c ? 'OK  ' : 'FAIL') + ' — ' + l); if (!c) f++; };
+const sdb = new DatabaseSync(':memory:');
+sdb.exec('CREATE TABLE access_audit_log (id INTEGER PRIMARY KEY, key_id TEXT, key_label TEXT, access_channel TEXT, method TEXT, endpoint TEXT, status_code INT, created_at TEXT, query_string TEXT, if_none_match TEXT, etag TEXT, result_count INT)');
+const ins = sdb.prepare('INSERT INTO access_audit_log(key_id,key_label,access_channel,method,endpoint,status_code,created_at) VALUES (?,?,?,?,?,?,?)');
+const now = Date.now(), H = 3600000, hourStart = Math.floor(now / H) * H;
+const at = (hAgo, min) => new Date(hourStart - hAgo * H + min * 60000).toISOString();
+for (let i = 0; i < 5; i++) ins.run('k', 'adserver', 'api', 'GET', '/v1/api/channels/context', 200, at(0, i));
+for (let i = 0; i < 3; i++) ins.run('m', 'Claude MCP', 'mcp', 'POST', '/mcp:tools/list', 200, at(0, 10 + i));
+ins.run('m', 'Claude MCP', 'mcp', 'POST', '/mcp:tools/call', 500, at(2, 5));
+for (let i = 0; i < 2; i++) ins.run('k', 'adserver', 'api', 'GET', '/v1/api/channels', 404, at(5, i));
+const db = { prepare(sql) { const st = sdb.prepare(sql); return { bind(...a) { return { async all() { return { results: st.all(...a) }; } }; } }; } };
+const st = await getAccessAuditStats(db);
+ck('totaux : 7 API, 4 MCP, 3 erreurs, 11 au total', st.totals.api === 7 && st.totals.mcp === 4 && st.totals.errors === 3 && st.totals.total === 11);
+ck('buckets horaires par canal (heure courante : 5 api + 3 mcp)', st.buckets.some((b) => b.channel === 'api' && b.calls === 5 && b.hour === new Date(hourStart).toISOString()) && st.buckets.some((b) => b.channel === 'mcp' && b.calls === 3));
+ck('filtre canal mcp', (await getAccessAuditStats(db, { accessChannel: 'mcp' })).totals.total === 4);
+ck('filtre erreurs', (await getAccessAuditStats(db, { status: 'error' })).totals.total === 3);
+ck('filtre endpoint', (await getAccessAuditStats(db, { endpointSearch: 'context' })).totals.total === 5);
+ck('liste : limit respecté + has_more', (await listAccessAudit(db, { limit: 4 })).entries.length === 4 && (await listAccessAudit(db, { limit: 4 })).hasMore === true);
+const env = { DB: db, EPGDOCTOR_USERS: { async get() { return null; } } };
+const r = await handleApiKeys({ method: 'GET', headers: { get: () => null } }, env, '/admin/api-keys/audit/stats', new URL('https://x.test/admin/api-keys/audit/stats?channel=api'));
+const body = await r.json();
+ck('route /admin/api-keys/audit/stats : 200 + filtres appliqués', r.status === 200 && body.totals.total === 7 && body.totals.mcp === 0);
+let chromium = null; try { ({ chromium } = await import('playwright')); } catch { try { ({ chromium } = (await import('module')).createRequire(import.meta.url)('playwright')); } catch {} }
+if (!chromium) console.log('SKIP Playwright'); else {
+  const b = await chromium.launch(); const p = await b.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(String(e)));
+  await p.route('http://app.test/**', (rt) => rt.fulfill({ contentType: 'text/html', body: '<!doctype html><html><body>' + TAB_API_MCP + TAB_API_AUDIT + '</body></html>' }));
+  await p.goto('http://app.test/');
+  const entries = Array.from({ length: 3 }, (_, i) => ({ created_at: new Date(now - i * 60000).toISOString(), key_id: 'k', key_label: 'adserver', access_channel: 'api', method: 'GET', endpoint: '/v1/api/channels/context', status_code: 200 }));
+  await p.evaluate(({ utils, i18n, api, st, entries }) => {
+    window.__urls = []; window.authHeaders = () => ({});
+    window.fetch = async (u) => { window.__urls.push(u);
+      if (u.indexOf('/audit/stats') !== -1) return { ok: true, json: async () => st };
+      if (u.indexOf('/admin/api-keys/audit') === 0) return { ok: true, json: async () => ({ entries, has_more: true }) };
+      if (u === '/admin/api-keys') return { ok: true, json: async () => ({ keys: [], known_scopes: [] }) };
+      return { ok: true, json: async () => ({ users: [] }) }; };
+    const s = document.createElement('script'); s.textContent = utils + '\n' + i18n + '\n' + api + '\nwindow.__r = { loadAccessAudit };'; document.body.appendChild(s);
+  }, { utils: UTILS_JS, i18n: I18N_JS, api: API_MCP_JS, st, entries });
+  await p.evaluate(() => window.__r.loadAccessAudit());
+  await p.waitForSelector('#auditChartWrap svg', { timeout: 3000 }).catch(() => {});
+  const o = await p.evaluate(() => ({ svg: !!document.querySelector('#auditChartWrap svg'), bars: document.querySelectorAll('#auditChartWrap svg g').length, legend: document.querySelector('.audit-chart-legend') && document.querySelector('.audit-chart-legend').innerText, rows: document.querySelectorAll('.audit-row').length, urls: window.__urls.slice(), nextTop: document.getElementById('auditNextBtnTop').disabled, info: document.getElementById('auditPageInfoTop').textContent }));
+  ck('graphique : 48 barres horaires', o.svg && o.bars === 48);
+  ck('légende : API 7, MCP 4, total 11, erreurs 3', /REST API\s*7/.test(o.legend) && /MCP\s*4/.test(o.legend) && /11/.test(o.legend) && /3/.test(o.legend));
+  ck('taille de page par défaut 25 envoyée au serveur (limit=25)', o.urls.some((u) => u.indexOf('/admin/api-keys/audit?') === 0 && u.indexOf('limit=25') !== -1));
+  ck('pagination du haut synchronisée (Suivant actif, page 1)', o.nextTop === false && /1/.test(o.info));
+  await p.selectOption('#auditPageSize', '100');
+  await p.waitForTimeout(150);
+  ck('changer la taille de page relance avec limit=100 (retour page 1)', (await p.evaluate(() => window.__urls.some((u) => u.indexOf('limit=100') !== -1))));
+  await p.selectOption('#auditChannelFilter', 'mcp');
+  await p.waitForTimeout(150);
+  ck('changer un filtre recharge aussi le graphique avec le même filtre', await p.evaluate(() => window.__urls.some((u) => u.indexOf('/audit/stats?') !== -1 && u.indexOf('channel=mcp') !== -1)));
+  ck('aucune erreur de page', errs.length === 0);
+  await b.close();
+}
+console.log(f ? f + ' échec(s)' : 'All checks passed.'); process.exit(f ? 1 : 0);

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE tv SYSTEM "xmltv.dtd">
+<tv date="2026-08-20" source-info-name="Radio Times" generator-info-name="XMLTV">
+  <channel id="2538">
+    <display-name lang="en">WORLD OF FREESPORTS English</display-name>
+  </channel>
+  <programme start="2026-08-19T06:39:32.000+0000" stop="2026-08-19T07:09:56.000+0000" channel="2538">
+    <title lang="en">Nedbank Gravel Burn 2025</title>
+    <sub-title lang="en">Stage 3</sub-title>
+    <icon src="https://d3tckmvn7bpt4d.cloudfront.net/WOF_Collage_16x9.jpg" width="1920" height="1080" />
+    <desc lang="en">Nedbank Gravel Burn is a 7-day, 800km gravel stage race.</desc>
+    <category lang="en">Sport</category>
+    <category lang="en">Sports/Extreme Sports</category>
+    <length units="minutes">30</length>
+    <episode-num system="assetID">HE00117070003001_WOF</episode-num>
+  </programme>
+  <programme start="2026-08-19T07:09:56.000+0000" stop="2026-08-19T07:40:20.000+0000" channel="2538">
+    <title lang="en">Nedbank Gravel Burn 2025</title>
+    <sub-title lang="en">Stage 4</sub-title>
+    <icon src="https://d3tckmvn7bpt4d.cloudfront.net/WOF_Collage_16x9.jpg" width="1920" height="1080" />
+    <desc lang="en">Nedbank Gravel Burn is a 7-day, 800km gravel stage race.</desc>
+    <category lang="en">Sport</category>
+    <length units="minutes">30</length>
+    <episode-num system="assetID">HE00117070004001_WOF</episode-num>
+  </programme>
+  <programme start="2026-08-19T14:11:04.000+0000" stop="2026-08-19T14:41:51.000+0000" channel="2538">
+    <title lang="en">WORLD OF FREESPORTS 2026 - WOF 2026 _26_ Golden Roof Challenge 2026</title>
+    <icon src="https://d3tckmvn7bpt4d.cloudfront.net/WOF_Collage_16x9.jpg" width="1920" height="1080" />
+    <desc lang="en"></desc>
+    <category lang="en"></category>
+    <length units="minutes">30</length>
+    <episode-num system="assetID">HE00117410026001</episode-num>
+  </programme>
+</tv>

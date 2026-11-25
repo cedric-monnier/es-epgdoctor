@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tv date="2026-08-21" source-info-name="Test Erreur">
+  <channel id="chanErrTest"><display-name lang="en">Chaine Test Erreur</display-name></channel>
+  <programme start="2026-08-21T10:00:00.000+0000" stop="2026-08-21T10:30:00.000+0000" channel="chanErrTest">
+    <title lang="en">Programme Propre</title>
+    <desc lang="en">Une description normale.</desc>
+    <category lang="en">Sciences</category>
+    <language>English</language>
+  </programme>
+  <programme start="2026-08-21T10:30:00.000+0000" stop="2026-08-21T10:30:00.000+0000" channel="chanErrTest">
+    <title lang="en">Programme Plage Invalide</title>
+    <desc lang="en">Fin egale au debut, doit etre flagge en erreur.</desc>
+    <category lang="en">Sciences</category>
+  </programme>
+</tv>

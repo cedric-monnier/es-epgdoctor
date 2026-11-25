@@ -1,0 +1,34 @@
+-- 0016_program_identities_end_at.sql — Cédric, 2026-09-07, real
+-- production evidence (Canal 32): the same real broadcast slot
+-- (identical start_at/end_at) reported with a genuinely different
+-- title on two separate real checks ("Le Grand JT des Territoires"
+-- vs "Le Grand JT des Territoires du samedi 5 septembre 2026" —
+-- title/subtitle swapped between checks, confirmed directly in the
+-- real feed's own pasted JSON) — resolveProgramIdentities's own fuzzy
+-- match (models/program-identities.js) required an EXACT title match
+-- alongside a start_at within tolerance, so a title change alone,
+-- even with the exact same schedule, created a genuinely new identity
+-- every single time. Empirically confirmed: two checks, same
+-- start_at, swapped title -> 2 real distinct identities for what is
+-- genuinely the same real program.
+--
+-- The fix (models/program-identities.js) adds a new, stronger match
+-- path tried BEFORE the existing title+tolerance fuzzy path: an exact
+-- match on BOTH start_at and end_at, regardless of title. Two
+-- genuinely different real programs sharing the identical exact
+-- start AND end on the same real channel is realistically never true
+-- for a linear EPG (a channel only ever airs one program at a time) —
+-- a far safer signal than requiring an exact title match, which the
+-- real feed evidence shows can genuinely vary between checks for the
+-- same real broadcast.
+--
+-- last_seen_start_at (migration 0012) already exists; this adds its
+-- missing counterpart. Nullable, no backfill for existing rows — same
+-- posture already established for program_id itself
+-- (migrations/0012's own header: older rows simply never get
+-- backfilled retroactively) and for has_error (migration 0003) —
+-- existing identities keep matching on the pre-existing
+-- title+tolerance path until they're next re-seen and this column
+-- gets a real value written to it.
+
+ALTER TABLE program_identities ADD COLUMN last_seen_end_at TEXT;

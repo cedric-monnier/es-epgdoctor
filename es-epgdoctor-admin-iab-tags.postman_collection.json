@@ -1,0 +1,76 @@
+{
+  "info": {
+    "name": "es-epgdoctor — Admin Tags IAB",
+    "description": "Routes admin master-only pour gérer les tags IAB Content Taxonomy 3.1 par titre (migrations/0010, routes/content-iab-tags.js). Distinct de la collection API partenaire (/v1/api/*) — auth par clé maître/utilisateur (DOCTOR_KEY), pas par clé API partenaire avec scopes. Accepte channel_uuid (l'identifiant canonique de l'app, fiable) OU channel_id (l'identifiant brut du fournisseur, plus fragile) — channel_uuid recommandé, résolu automatiquement vers le vrai channel_id côté serveur avant toute opération.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      { "key": "token", "value": "{{masterKey}}", "type": "string" }
+    ]
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "https://es-epgdoctor.cedric-monnier.workers.dev", "type": "string" },
+    { "key": "masterKey", "value": "", "type": "string" },
+    { "key": "channel_uuid", "value": "", "type": "string" },
+    { "key": "title", "value": "", "type": "string" },
+    { "key": "iab_code", "value": "", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "Lister les tags IAB d'une chaîne (tagués + non tagués)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/admin/content-iab-tags?channel_uuid={{channel_uuid}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["admin", "content-iab-tags"],
+          "query": [
+            { "key": "channel_uuid", "value": "{{channel_uuid}}" }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Lancer le mapping IAB automatique pour une chaîne",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/admin/content-iab-tags/auto-map",
+          "host": ["{{baseUrl}}"],
+          "path": ["admin", "content-iab-tags", "auto-map"]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"channel_uuid\": \"{{channel_uuid}}\"\n}"
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Ajuster manuellement les tags d'un titre",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/admin/content-iab-tags/set",
+          "host": ["{{baseUrl}}"],
+          "path": ["admin", "content-iab-tags", "set"]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"channel_uuid\": \"{{channel_uuid}}\",\n  \"title\": \"{{title}}\",\n  \"tags\": [\n    { \"code\": \"{{iab_code}}\" }\n  ]\n}"
+        }
+      },
+      "response": []
+    }
+  ]
+}

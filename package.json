@@ -1,0 +1,21 @@
+{
+  "name": "es-epgdoctor",
+  "version": "1.10.84",
+  "description": "EPG Doctor — validation and multi-format normalization for Europa Specials EPG sources.",
+  "main": "src/index.js",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --config wrangler.toml",
+    "deploy": "wrangler deploy --config wrangler.toml",
+    "test": "node test.mjs"
+  },
+  "license": "UNLICENSED",
+  "dependencies": {
+    "fast-xml-parser": "^5.11.0",
+    "worker-mailer": "^1.2.1"
+  },
+  "devDependencies": {
+    "jsdom": "^25.0.1",
+    "wrangler": "^4.125.0"
+  }
+}

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tv date="2026-08-21" source_info_name="OKAST Channels" epg_start_day="2026-08-21" epg_end_day="2026-09-05">
+    <channel id="ADRENALINE SPICA LIFE">
+  <display-name>ADRENALINE SPICA LIFE</display-name>
+  <url/>
+    </channel>
+  <programme start="2026-08-21T06:00:00.000+0000" stop="2026-08-21T06:30:00.000+0000" channel="ADRENALINE SPICA LIFE">
+    <title>Sensations Extremes</title>
+    <sub-title>Episode 1</sub-title>
+    <desc>Plongee dans l'univers des sports extremes.</desc>
+    <category>Sport</category>
+    <length units="minutes">30</length>
+    <episode-num system="assetID">okast_adrenaline_ep1</episode-num>
+  </programme>
+</tv>

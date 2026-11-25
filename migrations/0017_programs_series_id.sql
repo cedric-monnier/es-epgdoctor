@@ -1,0 +1,30 @@
+-- 0017_programs_series_id.sql — Ad Server request (relayed by
+-- Cédric, 2026-09-08): "un identifiant stable de série / émission
+-- récurrente [...] pour reconnaître le même programme à travers
+-- plusieurs diffusions sans nous baser uniquement sur son titre."
+--
+-- No XMLTV DTD element is universally used for this in real-world
+-- feeds — the closest real-world convention
+-- (<episode-num system="dd_progid">, Tribune Media's own format,
+-- "EP01234567.0001" where the part before the dot is the series and
+-- the part after is the specific episode) is read where present
+-- (lib/normalizer.js, extractSeriesId); deliberately never derived
+-- from title/category by this app itself, since a fabricated
+-- "series_id" would defeat the Ad Server's own stated purpose for
+-- asking for a real one. Genuinely expected to be null for the large
+-- majority of feeds today — an honest gap, not silently backfilled
+-- with something that only looks like an answer.
+--
+-- This migration originally also added a `keywords` column for the
+-- same request's editorial-keywords field, sourced from the XMLTV
+-- <keyword> element. Cédric then clarified the real intended source:
+-- "on affiche les mots cles dominants donc on a bien cela" — the
+-- app's existing "Mots-clés dominants" DNA card (extractWords,
+-- lib/dna.js), applied per-program at API read time from
+-- title/subtitle/description already stored, not a new stored
+-- column derived from a feed element no known feed has ever been
+-- confirmed to carry. No `keywords` column exists in this schema as
+-- a result — computed on the fly instead
+-- (routes/v1-api.js's own handleV1ChannelContext).
+
+ALTER TABLE programs ADD COLUMN series_id TEXT;  -- nullable — see this migration's own header for why most feeds won't have one yet

@@ -1,0 +1,27 @@
+{
+  "expo": {
+    "name": "EPG Doctor",
+    "slug": "epgdoctor-mobile",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.cedricmonnier.epgdoctor"
+    },
+    "android": {
+      "package": "com.cedricmonnier.epgdoctor",
+      "adaptiveIcon": {
+        "backgroundColor": "#00114A",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    }
+  }
+}
