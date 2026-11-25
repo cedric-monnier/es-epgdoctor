@@ -3,7 +3,7 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { STYLES } from '../src/frontend/styles.js';
 let f = 0; const ck = (l, c) => { console.log((c ? 'OK  ' : 'FAIL') + ' — ' + l); if (!c) f++; };
 const walk = (d) => readdirSync(d).flatMap((n) => { const p = d + '/' + n; return statSync(p).isDirectory() ? walk(p) : [p]; });
-const files = [...walk('src/frontend'), 'scripts/generate-frontend-modules.mjs'].filter((p) => p.endsWith('.js') || p.endsWith('.mjs'));
+const files = [...walk('src/frontend'), ...walk('scripts/client-src')].filter((p) => p.endsWith('.js') || p.endsWith('.mjs'));
 const types = new Set();
 for (const p of files) for (const m of readFileSync(p, 'utf8').matchAll(/<input[^>]*?type=\\?["']?([a-z-]+)/g)) types.add(m[1]);
 const NO_BOX = ['checkbox', 'radio', 'file', 'hidden', 'button', 'submit', 'range', 'color'];

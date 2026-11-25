@@ -58,7 +58,8 @@ migrations/
 fixtures/                — échantillons des 3 formats rencontrés, utilisés par test.mjs
 test.mjs                  — harnais de test local (node test.mjs), sans réseau
 scripts/                   — scripts de vérification manuelle (voir chaque fichier)
-scripts/generate-frontend-modules.mjs — régénère les fragments client/*.js sensibles à l'échappement
+scripts/generate-frontend-modules.mjs — assemble les fragments client/*.js sensibles à l'échappement
+scripts/client-src/<module>.mjs        — source de chacun de ces modules (un fichier par module, depuis 1.10.85)
 ```
 
 **Pourquoi la concaténation plutôt que l'imbrication de template literals ?** Chaque fragment
@@ -68,7 +69,7 @@ le piège du double-échappement de backticks/apostrophes qui régnait dans l'an
 Nouvel onglet avec du contenu dynamique ? Ajoute `markup/tab-<nom>.js` + `client/<nom>.js`, branche les deux
 imports dans `frontend/index.js`, rien d'autre à toucher.
 
-Le générateur `scripts/generate-frontend-modules.mjs` sert uniquement pour les fragments qui construisent
+Le générateur `scripts/generate-frontend-modules.mjs` (assembleur ; les sources sont dans `scripts/client-src/<module>.mjs`) sert uniquement pour les fragments qui construisent
 du HTML contenant des apostrophes dans des attributs `onclick` (ex. `users.js`, à cause des noms français
 avec apostrophe) — il écrit le contenu voulu comme une valeur JS normale, puis sérialise avec
 `JSON.stringify` pour garantir un échappement correct sans calcul manuel. Les autres fragments s'éditent
@@ -1305,7 +1306,7 @@ mots-clés" + statut, avec le panneau repliable juste en dessous
 sélecteur de catégorie). Chargé une seule fois à la première
 ouverture (les règles sont globales, pas par chaîne — la table ne
 porte pas de `channel_id`), jamais rechargé à chaque repliage/dépliage.
-Vit dans `scripts/generate-frontend-modules.mjs` (le vrai source de
+Vit dans `scripts/client-src/dna-view.mjs` (le vrai source de
 `dna-view.js`, un fichier généré), pas directement dans
 `dna-view.js` lui-même.
 

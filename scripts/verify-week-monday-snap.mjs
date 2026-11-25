@@ -1,4 +1,5 @@
 import { readFileSync } from 'fs';
+import { readGeneratorSource } from './lib/generator-source.mjs';
 
 let failures = 0;
 function check(label, cond) {
@@ -82,7 +83,7 @@ const DAY_NAMES = ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'];
     check('client snapToMondayIso(' + dateStr + ') matches server snapToMondayMs result (2026-08-17)', clientResult === '2026-08-17');
   }
 
-  const src = readFileSync('scripts/generate-frontend-modules.mjs', 'utf8');
+  const src = readGeneratorSource();
   check('dnaDefaultWeekStart() uses snapToMondayIso (not the old "today - 6 days")', /function dnaDefaultWeekStart\(\) \{\s*return snapToMondayIso/.test(src));
   check('hmDefaultWeekStart() uses snapToMondayIso (not the old "today - 6 days")', /function hmDefaultWeekStart\(\) \{\s*return snapToMondayIso/.test(src));
   check('DNA date input change handler re-snaps a manually picked date', src.includes("if (dateInput.value) dateInput.value = snapToMondayIso(new Date(dateInput.value + 'T00:00:00Z'));\n    dnaRefresh"));

@@ -6,6 +6,15 @@ instruction explicite de Cédric. Le numéro affiché dans le pied de page
 de l'app (`src/version.js`) doit toujours correspondre à la dernière
 entrée ci-dessous.
 
+## 1.10.85 — Générateur du client découpé en un fichier par module (aucun changement visible)
+
+Cédric, 2026-11-25 : « je suis soucieux sur la taille des fichiers, on avait essayé d'être bien modulaire dans ce dev ».
+- `scripts/generate-frontend-modules.mjs` (5 788 lignes, source unique de 13 modules client) est remplacé par un assembleur de 39 lignes ; chaque module a désormais son propre fichier source dans `scripts/client-src/` (`users`, `api-mcp`, `sources`, `issues-table`, `programs-table`, `doctor-run`, `sw-register`, `source-viewer`, `dna-view`, `timeline`, `week-view`, `heatmap`, `channels`). Le plus gros fait 1 180 lignes.
+- Le texte de chaque source est repris tel quel (déplacement mécanique) : les 13 fichiers `src/frontend/client/*.js` régénérés sont **identiques octet par octet** à ceux de la 1.10.84. Aucun changement de comportement.
+- Le générateur n'écrit plus dans un chemin absolu `/home/claude/...` : il écrit dans `src/frontend/client` du dépôt courant (ou dans le dossier passé en argument).
+- Nouveau test `scripts/verify-generator-split.mjs` : régénère dans un dossier temporaire et compare chaque module au fichier committé (plus aucune dérive possible entre source et sortie). Les trois tests qui lisaient l'ancien fichier (`verify-kpi-card-tooltip`, `verify-week-monday-snap`, `verify-input-styles`) lisent maintenant `scripts/client-src/` via `scripts/lib/generator-source.mjs`.
+- Usage inchangé : modifier `scripts/client-src/<module>.mjs`, puis `node scripts/generate-frontend-modules.mjs`.
+
 ## 1.10.84 — Disponibilité (plateformes de distribution) : sélecteur multiple
 
 Cédric, 2026-11-25 : « le popup qui s'affiche ne marche pas très bien et surtout je ne peux pas ajouter plusieurs plateformes ici ».

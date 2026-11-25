@@ -1,4 +1,5 @@
 import { DOCTOR_RUN_JS } from '../src/frontend/client/doctor-run.js';
+import { readGeneratorSource } from './lib/generator-source.mjs';
 import { STREAM_VIEW_JS } from '../src/frontend/client/stream-view.js';
 import { readFileSync } from 'fs';
 
@@ -52,7 +53,7 @@ const kpiCard = fn();
 // DEFINITION through to an unrelated later call site, confirmed by
 // hand while writing this test, not assumed). ---
 {
-  const src = readFileSync('scripts/generate-frontend-modules.mjs', 'utf8');
+  const src = readGeneratorSource();
   const i18nSrc = readFileSync('src/frontend/client/i18n.js', 'utf8');
 
   // The 4 Check-tab KPIs (Validité XML, Intégrité de la grille,
