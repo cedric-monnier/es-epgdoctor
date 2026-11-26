@@ -15,3 +15,12 @@ assert.equal(r.errorSummary, null, 'effacé quand le contrôle est OK');
 assert.ok(CHANNELS_JS.includes('errorTooltip(s.errorSummary)'));
 assert.ok(CHANNELS_JS.includes('analyse-channel-error-reason'));
 console.log('OK verify-error-reason');
+
+// 1.10.88 — le connecteur MCP expose aussi error_summary.
+{
+  const { readFileSync } = await import('fs');
+  const mcp = readFileSync('src/lib/mcp-server.js', 'utf8');
+  const ok = /error_summary: source\.errorSummary \|\| null/.test(mcp);
+  console.log((ok ? 'OK  ' : 'FAIL') + ' — MCP toPublicChannel expose error_summary');
+  if (!ok) process.exit(1);
+}

@@ -92,6 +92,8 @@ function toPublicChannel(source) {
     format: source.format || null,
     last_checked_at: source.lastCheckedAt || null,
     has_errors: !!source.hasErrors,
+    // 1.10.88 : cause de l'erreur (nombre + 3 premiers messages) quand la chaîne est en erreur, null sinon.
+    error_summary: source.errorSummary || null,
   };
 }
 

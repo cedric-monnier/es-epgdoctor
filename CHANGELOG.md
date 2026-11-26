@@ -6,6 +6,13 @@ instruction explicite de Cédric. Le numéro affiché dans le pied de page
 de l'app (`src/version.js`) doit toujours correspondre à la dernière
 entrée ci-dessous.
 
+## 1.10.88 — Connecteur EPG Master : cause de l'erreur d'une chaîne (`error_summary`)
+
+Cédric, 2026-11-26 : « oui » (exposer la cause des erreurs dans le connecteur, pour la lire sans passer par l'interface).
+- `list_channels` et les autres sorties de chaîne du connecteur MCP renvoient maintenant `error_summary` à côté de `has_errors` : `{count, items:[{code, message}]}` (3 premiers messages) quand la chaîne est en erreur, `null` sinon. Même contenu que l'infobulle du point rouge de l'application.
+- Lecture seule, aucun changement de comportement. Après déploiement, rafraîchir le connecteur EPG Master pour que le nouveau champ apparaisse.
+- Test : `scripts/verify-error-reason.mjs` complété.
+
 ## 1.10.87 — `lib/adload.js` et `routes/adload.js` découpés (aucun changement de comportement)
 
 Suite de la demande de Cédric (2026-11-25) : « je suis soucieux sur la taille des fichiers, on avait essayé d'être bien modulaire dans ce dev ».
