@@ -6,6 +6,14 @@ instruction explicite de Cédric. Le numéro affiché dans le pied de page
 de l'app (`src/version.js`) doit toujours correspondre à la dernière
 entrée ci-dessous.
 
+## 1.10.87 — `lib/adload.js` et `routes/adload.js` découpés (aucun changement de comportement)
+
+Suite de la demande de Cédric (2026-11-25) : « je suis soucieux sur la taille des fichiers, on avait essayé d'être bien modulaire dans ce dev ».
+- `src/lib/adload.js` (1 139 lignes) devient une façade qui ré-exporte `adload-csv.js` (lecture des CSV, fuseaux horaires, détection du format), `adload-stats.js` (statistiques, agrégats, tendances, espacement des coupures) et `adload-heatmap.js` (heatmaps d'ad load et de remplissage).
+- `src/routes/adload.js` (947 lignes) devient une façade qui ré-exporte `adload-read.js` (routes de lecture, constructeurs de réponse, croisement EPG) et `adload-import.js` (imports CSV et as-run, import automatique, suppression, synchronisation OKAST).
+- Code déplacé tel quel ; les imports existants (`../lib/adload.js`, `../routes/adload.js`) restent valables, aucun appelant ni test modifié. Les exports de la lib sont identiques ; côté routes, quatre petits éléments internes partagés entre les deux fichiers (`MAX_CSV_BYTES`, `DAY_MS`, `checkEpgCoverageWarning`, `resolveChannelUuidBestEffort`) sont désormais exportés.
+- Les 230 scripts de vérification et `test.mjs` passent sans changement.
+
 ## 1.10.86 — `models/programs.js` découpé en quatre fichiers (aucun changement de comportement)
 
 Suite de la demande de Cédric (2026-11-25) : « je suis soucieux sur la taille des fichiers, on avait essayé d'être bien modulaire dans ce dev ».
