@@ -6,6 +6,14 @@ instruction explicite de Cédric. Le numéro affiché dans le pied de page
 de l'app (`src/version.js`) doit toujours correspondre à la dernière
 entrée ci-dessous.
 
+## 1.10.89 — Plage horaire nulle (bandeaux permanents) : avertissement au lieu d'erreur
+
+Cédric, 2026-11-27 : « ok » (après l'analyse des erreurs de N7 TV / TELENANTES et LoveTV Historia y Vida, causées par des éléments sans durée).
+- `INVALID_TIME_RANGE` (fin ≤ début avec des dates valides, typiquement un bandeau ou ticker « permanent ») passe d'**erreur** à **avertissement** : la chaîne n'est plus marquée en erreur (point rouge) pour cela, l'information reste visible dans les anomalies et la règle « Plages horaires invalides » passe à « warn ».
+- Inchangé : des dates illisibles (non analysables) restent une erreur, ainsi que l'horaire manquant et la durée zéro.
+- Test : `scripts/verify-invalid-time-range-severity.mjs`.
+- À noter : les chaînes CGTN (500 côté source FIRE_TV de CGTN) et TV8 (flux vide) restent en erreur, ce sont des pannes de source et non une règle de validation.
+
 ## 1.10.88 — Connecteur EPG Master : cause de l'erreur d'une chaîne (`error_summary`)
 
 Cédric, 2026-11-26 : « oui » (exposer la cause des erreurs dans le connecteur, pour la lire sans passer par l'interface).

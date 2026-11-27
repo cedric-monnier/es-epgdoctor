@@ -88,6 +88,7 @@ export function runDoctor(pivot, format, parseError) {
   let missingTitle = 0;
   let missingStartEnd = 0;
   let invalidRange = 0;
+  let invalidRangeUnparseable = 0; // 1.10.89 : dates illisibles (vraie erreur) ; fin ≤ début avec dates valides = avertissement
   let zeroDurationBug = 0;
   let durationFieldMismatch = 0;
   let durationFieldPresentCount = 0; // denominator for duration_consistency_pct — only programs that actually declared a duration field, not the whole feed
@@ -159,10 +160,12 @@ export function runDoctor(pivot, format, parseError) {
     const endMs = Date.parse(p.end);
     if (Number.isNaN(startMs) || Number.isNaN(endMs) || endMs <= startMs) {
       invalidRange++;
+      const unparseable = Number.isNaN(startMs) || Number.isNaN(endMs);
+      if (unparseable) invalidRangeUnparseable++;
       row.flags.invalidRange = true;
       pushIssue(
         issues,
-        'error',
+        unparseable ? 'error' : 'warning',
         'INVALID_TIME_RANGE',
         `Plage horaire nulle ou invalide pour "${p.title || '(sans titre)'}" (fin ≤ début) — si intentionnel (ex: item "permanent"/ticker), ce programme ne pourra jamais être résolu comme "en cours de diffusion".`,
         { params: { title: p.title || '' }, program_index: p.raw_index, program_title: p.title }
@@ -346,7 +349,7 @@ export function runDoctor(pivot, format, parseError) {
       zeroDurationBug > 0 ? ISSUE_ACTIONS.ZERO_DURATION : durationFieldMismatch > 0 ? ISSUE_ACTIONS.DURATION_FIELD_UNRELIABLE : null, zeroDurationBug > 0 ? 'ZERO_DURATION' : 'DURATION_FIELD_UNRELIABLE'),
     RULE('missing_titles', 'Titres manquants', `${missingTitle}/${total}`, 'ratio', ratio(missingTitle), statusForCount(missingTitle, true), missingTitle > 0 ? ISSUE_ACTIONS.MISSING_TITLE : null, 'MISSING_TITLE'),
     RULE('missing_times', 'Horaires manquants', `${missingStartEnd}/${total}`, 'ratio', ratio(missingStartEnd), statusForCount(missingStartEnd, true), missingStartEnd > 0 ? ISSUE_ACTIONS.MISSING_TIME : null, 'MISSING_TIME'),
-    RULE('invalid_ranges', 'Plages horaires invalides', `${invalidRange}/${total}`, 'ratio', ratio(invalidRange), statusForCount(invalidRange, true), invalidRange > 0 ? ISSUE_ACTIONS.INVALID_TIME_RANGE : null, 'INVALID_TIME_RANGE'),
+    RULE('invalid_ranges', 'Plages horaires invalides', `${invalidRange}/${total}`, 'ratio', ratio(invalidRange), (invalidRangeUnparseable > 0 ? 'fail' : statusForCount(invalidRange, false)), invalidRange > 0 ? ISSUE_ACTIONS.INVALID_TIME_RANGE : null, 'INVALID_TIME_RANGE'),
     RULE('missing_descriptions', 'Descriptions manquantes', `${pct(emptyDesc, total)}%`, 'pct', { pct: pct(emptyDesc, total) }, statusForCount(emptyDesc, false), emptyDesc > 0 ? ISSUE_ACTIONS.EMPTY_DESCRIPTIONS : null, 'EMPTY_DESCRIPTIONS'),
     RULE('missing_categories', 'Catégories manquantes', `${pct(missingCategory, total)}%`, 'pct', { pct: pct(missingCategory, total) }, statusForCount(missingCategory, false), missingCategory > 0 ? ISSUE_ACTIONS.MISSING_CATEGORY : null, 'MISSING_CATEGORY'),
     RULE('missing_images', 'Images manquantes', `${pct(missingImage, total)}%`, 'pct', { pct: pct(missingImage, total) }, statusForCount(missingImage, false), missingImage > 0 ? ISSUE_ACTIONS.MISSING_IMAGE : null, 'MISSING_IMAGE'),
