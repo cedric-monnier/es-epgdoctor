@@ -586,6 +586,10 @@ export default {
         // pour les chaînes qui ont un identifiant FAST OKAST. Sans la clé OKAST_API_KEY, ne fait rien.
         await runScheduledWithLog(env, 'okast-adbreaks-sync', () => runOkastAdBreaksSync(env));
       })());
+    } else if (event.cron === '0 10,16,22 * * *') {
+      // 1.10.93 : actualisations supplémentaires (avec celle de 04:00 UTC : toutes les 6 h). Même travail que la
+      // grande de 04:00 (relecture des sources + alerte de couverture EPG), sans la synchro OKAST, quotidienne.
+      ctx.waitUntil(runScheduledWithLog(env, 'channel-refresh', () => runChannelRefreshAndEpgRunwayCheck(env)));
     } else if (event.cron === '*/5 * * * *') {
       // Sonde de flux en direct (lib/stream-probe.js) : lit les playlists HLS, alerte Slack après
       // deux échecs de suite. Désactivable avec STREAM_PROBE_ENABLED = "0".

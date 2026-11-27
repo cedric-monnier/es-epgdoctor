@@ -57,6 +57,9 @@ database_id = "d0c26e3d-044b-42c0-9599-4027e2d95bd4"
 # across all 43 memorized channels finishes in ~2-3 minutes in
 # practice, so the cap is a pure safety margin, not a live constraint,
 # whether hourly or daily).
+# 0 10,16,22 * * * : (1.10.93) trois actualisations supplémentaires par jour des sources EPG, soit toutes les 6 h avec celle de 04:00 UTC
+# (Cédric, 2026-11-27 : « on devrait relire les EPG plus souvent »). Actualisation + contrôle de couverture seulement : le nettoyage
+# (03:00) et la synchro des ad breaks OKAST restent quotidiens à 04:00.
 # 30 * * * * : surveillance horaire (lib/watchdog.js) — tâche planifiée bloquée, chaîne non
 # actualisée depuis plus de 36 h, taille de la base D1 — avec une alerte Slack par changement d'état.
 # */5 * * * * : sonde de flux en direct (lib/stream-probe.js) — lit la playlist HLS de chaque chaîne
@@ -64,7 +67,7 @@ database_id = "d0c26e3d-044b-42c0-9599-4027e2d95bd4"
 # échecs de suite (flux en panne, playlist figée ou vide). Chaque lecture de la playlist maître
 # ouvre une session SSAI côté Broadpeak : STREAM_PROBE_ENABLED = "0" la désactive.
 [triggers]
-crons = ["0 3 * * *", "0 4 * * *", "30 * * * *", "*/5 * * * *"]
+crons = ["0 3 * * *", "0 4 * * *", "0 10,16,22 * * *", "30 * * * *", "*/5 * * * *"]
 
 # Master key — always works, independently of whatever is in KV.
 # Set with:

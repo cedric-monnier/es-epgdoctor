@@ -6,6 +6,15 @@ instruction explicite de Cédric. Le numéro affiché dans le pied de page
 de l'app (`src/version.js`) doit toujours correspondre à la dernière
 entrée ci-dessous.
 
+## 1.10.93 — Relecture des EPG toutes les 6 heures
+
+Cédric, 2026-11-27 : « on devrait relire les EPG plus souvent ».
+- Le rafraîchissement des sources EPG passe de **1 fois par jour** (04:00 UTC) à **4 fois par jour** : 04:00, 10:00, 16:00 et 22:00 UTC (05:00, 11:00, 17:00 et 23:00 en heure de Paris l'hiver).
+- Nouveau déclencheur `0 10,16,22 * * *` : relecture de toutes les sources + contrôle de couverture EPG, comme à 04:00. La synchro des ad breaks OKAST et le nettoyage de rétention (03:00) restent quotidiens.
+- Conséquences à connaître : avec l'alerte Slack dès le premier échec (1.10.90), une source qui tombe est signalée au plus tard 6 h après au lieu de 24 h ; le contrôle de fraîcheur (36 h) et le résumé de 06:00 UTC ne changent pas. La base D1 (345 Mo sur 500 au 27/11) reçoit davantage de relectures : le nettoyage des relevés redondants qui suit chaque contrôle limite la croissance aux vrais changements, mais la taille est à surveiller (alerte Slack à 70 % puis 90 %).
+- Retour arrière : retirer `"0 10,16,22 * * *"` de `crons` dans `wrangler.toml`.
+- Test : `scripts/verify-refresh-every-6h.mjs`.
+
 ## 1.10.92 — Analyse, tableau « Programmes » : vignette et détail au clic
 
 Cédric, 2026-11-27 : « vue analyse, quand tu affiches des programmes avec un problème, ajoute comme partout ailleurs son image et affiche au clic les infos détaillées ».
