@@ -1,6 +1,6 @@
 {
   "name": "es-epgdoctor",
-  "version": "1.10.89",
+  "version": "1.10.90",
   "description": "EPG Doctor — validation and multi-format normalization for Europa Specials EPG sources.",
   "main": "src/index.js",
   "type": "module",

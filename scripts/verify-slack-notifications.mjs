@@ -17,14 +17,14 @@ sent.length = 0;
 await notifySlack({ SLACK: slack(), SLACK_NOTIFY_SECRET: 's3' }, { event: 'x.y', title: 't' });
 check('source is epgdoctor and the optional bearer is sent', sent[0].body.source === 'epgdoctor' && sent[0].init.headers.Authorization === 'Bearer s3' && sent[0].url === 'https://slack.internal/internal/notify');
 
-// --- fetch.failed: only after N consecutive failures, once, then recovery once ---
+// --- fetch.failed (1.10.90): dès le premier échec, une fois par incident, puis une récupération ---
 sent.length = 0;
 const env = { ...base, EPGDOCTOR_USERS: kv, SLACK: slack() };
 const fail = (names) => ({ failures: names.map((n) => ({ name: n, url: 'https://secret.example/feed?token=abc', kind: 'threw', reason: 'x' })) });
+check('threshold is 1 (alert on the first failure)', FETCH_FAILED_THRESHOLD === 1);
 await notifyRefreshFailures(env, fail(['Memocar']));
-check('first failure: no message', sent.length === 0);
-await notifyRefreshFailures(env, fail(['Memocar']));
-check('failure #' + FETCH_FAILED_THRESHOLD + ': one error message', sent.length === 1 && sent[0].body.event === 'fetch.failed' && sent[0].body.level === 'error');
+check('first failure: one error message', sent.length === 1 && sent[0].body.event === 'fetch.failed' && sent[0].body.level === 'error');
+check('cause shown in the message', /Memocar — x/.test(sent[0].body.lines[0]));
 check('no URL / token in the message', !JSON.stringify(sent[0].body).includes('secret.example') && !JSON.stringify(sent[0].body).includes('token'));
 await notifyRefreshFailures(env, fail(['Memocar']));
 check('still failing: silence (one message per incident)', sent.length === 1);
@@ -32,6 +32,18 @@ await notifyRefreshFailures(env, { failures: [] });
 check('back to normal: one success message in the same thread', sent.length === 2 && sent[1].body.event === 'fetch.recovered' && sent[1].body.threadKey === sent[0].body.threadKey);
 await notifyRefreshFailures(env, { failures: [] });
 check('nothing more afterwards', sent.length === 2);
+
+// --- panne systémique : un seul message groupé, avec mention fournisseur, URL masquées ---
+sent.length = 0;
+const kv2 = { store: new Map(), async get(k) { return this.store.get(k) ?? null; }, async put(k, v) { this.store.set(k, v); } };
+const env2 = { ...base, EPGDOCTOR_USERS: kv2, SLACK: slack() };
+const many = { failures: ['A', 'B', 'C', 'D', 'E', 'F'].map((n) => ({ name: n, url: 'https://x.example/f?token=zz', kind: 'threw', reason: 'La source a répondu 500 https://x.example/f?token=zz fin' })) };
+await notifyRefreshFailures(env2, many);
+check('6 failures at once: ONE grouped message', sent.length === 1 && /6 sources EPG en échec/.test(sent[0].body.title));
+check('systemic wording', /panne probable côté fournisseur/.test(sent[0].body.title));
+check('URL and token masked in the reasons', !JSON.stringify(sent[0].body).includes('token') && /\[url\]/.test(sent[0].body.lines[0]));
+await notifyRefreshFailures(env2, many);
+check('same failures next day: silence', sent.length === 1);
 
 // --- runway: Slack goes out on a state change even when the e-mail path is broken ---
 sent.length = 0;

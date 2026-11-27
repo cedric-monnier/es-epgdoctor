@@ -69,7 +69,10 @@ export function slackRunwayRecovered(env, channels) {
 }
 
 // ---- fetch.failed / fetch.recovered (same source failing N refreshes in a row) ----
-export const FETCH_FAILED_THRESHOLD = 2; // the refresh is daily: 2 = two days in a row
+export const FETCH_FAILED_THRESHOLD = 1; // 1.10.90 : alerte dès le premier échec (avant : 2 jours de suite, jugé trop lent)
+export const FETCH_SYSTEMIC_COUNT = 5; // au moins 5 sources en échec au même contrôle = panne probablement commune (fournisseur)
+// Cause affichée dans l'alerte : sans URL (jetons éventuels) et raccourcie.
+function shortReason(r) { return String(r || '').replace(/https?:\/\/\S+/g, '[url]').replace(/\s+/g, ' ').trim().slice(0, 160); }
 const FETCH_STATE_KEY = 'slack_fetch_failures_state';
 
 async function readFetchState(kv) {
@@ -93,7 +96,10 @@ export async function notifyRefreshFailures(env, result) {
       const prev = previous[f.name] || { n: 0, alerted: false };
       const n = prev.n + 1;
       let alerted = prev.alerted;
-      if (!alerted && n >= FETCH_FAILED_THRESHOLD) { alerted = true; newlyDown.push({ name: f.name, n, reason: f.kind === 'invalid' ? 'flux invalide' : 'requête en échec' }); }
+      if (!alerted && n >= FETCH_FAILED_THRESHOLD) {
+        alerted = true;
+        if (!newlyDown.some((c) => c.name === f.name)) newlyDown.push({ name: f.name, n, reason: shortReason(f.reason) || (f.kind === 'invalid' ? 'flux invalide' : 'requête en échec') });
+      }
       next[f.name] = { n, alerted };
     }
     const recovered = Object.keys(previous).filter((name) => previous[name].alerted && !next[name]).map((name) => ({ name }));
@@ -101,8 +107,8 @@ export async function notifyRefreshFailures(env, result) {
     if (newlyDown.length) {
       await notifySlack(env, {
         event: 'fetch.failed', level: 'error',
-        title: newlyDown.length + ' ' + plural(newlyDown.length, 'source EPG en échec', 'sources EPG en échec') + ' depuis ' + FETCH_FAILED_THRESHOLD + ' actualisations',
-        lines: listLines(newlyDown, (c) => c.name + ' — ' + c.reason + ' (' + c.n + ' fois de suite)'),
+        title: newlyDown.length + ' ' + plural(newlyDown.length, 'source EPG en échec', 'sources EPG en échec') + (newlyDown.length >= FETCH_SYSTEMIC_COUNT ? ' — panne probable côté fournisseur' : ''),
+        lines: listLines(newlyDown, (c) => c.name + ' — ' + c.reason + (c.n > 1 ? ' (' + c.n + ' fois de suite)' : '')),
         link: appLink(env, 'Ouvrir EPG Doctor'), threadKey: 'epg-fetch',
         dedupeKey: 'fetch:down:' + newlyDown.map((c) => c.name).sort().join(',').slice(0, 120) + ':' + dayKey(),
       });

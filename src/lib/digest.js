@@ -53,7 +53,7 @@ export async function buildDigest(env, nowMs = Date.now()) {
 
   const ff = await readJson(kv, 'slack_fetch_failures_state');
   const failing = Object.keys(ff).filter((n) => ff[n] && ff[n].alerted);
-  if (failing.length) issues.push(failing.length + ' ' + (failing.length > 1 ? 'sources EPG en échec' : 'source EPG en échec') + ' : ' + failing.slice(0, 6).join(', '));
+  if (failing.length) issues.push(failing.length + ' ' + (failing.length > 1 ? 'sources EPG en échec' : 'source EPG en échec') + ' : ' + failing.slice(0, 12).map((n) => n + (ff[n].n > 1 ? ' (' + ff[n].n + ' j)' : '')).join(', ') + (failing.length > 12 ? '…' : ''));
 
   const probe = await readJson(kv, 'slack_stream_probe_state');
   const down = Object.keys(probe).filter((id) => probe[id] && probe[id].down);

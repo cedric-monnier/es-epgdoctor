@@ -6,6 +6,16 @@ instruction explicite de Cédric. Le numéro affiché dans le pied de page
 de l'app (`src/version.js`) doit toujours correspondre à la dernière
 entrée ci-dessous.
 
+## 1.10.90 — Alerte Slack « source EPG en échec » dès le premier échec
+
+Cédric, 2026-11-27 : « franchement, si un EPG ne répond pas il ne faut pas attendre si longtemps ! je pense que ce mécanisme n'est pas le bon ».
+- Cause du retard constaté : l'alerte exigeait 2 actualisations quotidiennes de suite en échec ; les chaînes CGTN, tombées le 27/11 à 04:01, n'auraient été signalées que le 28/11, alors que le résumé de 07:30 les comptait déjà dans « 17 en échec » sans les nommer.
+- Seuil ramené à **1** (`FETCH_FAILED_THRESHOLD`) : un message groupé part au premier contrôle en échec, une seule fois par incident, puis un message de récupération.
+- Le message donne la **cause** de chaque source (par ex. « La source a répondu 500 … »), URL et jetons masqués, 160 caractères max.
+- À partir de 5 sources en échec au même contrôle, le titre ajoute « panne probable côté fournisseur » (`FETCH_SYSTEMIC_COUNT`) : un seul message, pas un par chaîne.
+- Résumé quotidien : liste jusqu'à 12 sources en échec (au lieu de 6) avec le nombre de jours de suite.
+- Test : `scripts/verify-slack-notifications.mjs` complété (premier échec, message groupé, masquage des URL, silence le lendemain).
+
 ## 1.10.89 — Plage horaire nulle (bandeaux permanents) : avertissement au lieu d'erreur
 
 Cédric, 2026-11-27 : « ok » (après l'analyse des erreurs de N7 TV / TELENANTES et LoveTV Historia y Vida, causées par des éléments sans durée).
