@@ -6,6 +6,15 @@ instruction explicite de Cédric. Le numéro affiché dans le pied de page
 de l'app (`src/version.js`) doit toujours correspondre à la dernière
 entrée ci-dessous.
 
+## 1.10.92 — Analyse, tableau « Programmes » : vignette et détail au clic
+
+Cédric, 2026-11-27 : « vue analyse, quand tu affiches des programmes avec un problème, ajoute comme partout ailleurs son image et affiche au clic les infos détaillées ».
+- Chaque ligne du tableau des programmes avec problème (filtres « Sans image », « ID non résolu », etc.) affiche maintenant la **vignette** du programme (carré gris si pas d'image), puis le titre avec ses pastilles de problème, la date et la catégorie, et un chevron.
+- Au **clic**, la ligne s'ouvre sur le même panneau de détail que la frise, le DNA et la vue semaine : visuel 16:9, titre, sous-titre, début → fin, durée, genre, description, rappel des problèmes détectés. Un second clic le referme.
+- Le rapport transporte la description de chaque programme (raccourcie à 500 caractères pour ne pas alourdir la réponse).
+- Source : `scripts/client-src/programs-table.mjs` (module régénéré), style `.prog-row .repeated-thumb` / `.prog-row-main` dans `styles.js`, réutilisation de `toggleRepeatedItem` et des classes `tl-details*`.
+- Test : `scripts/verify-programs-table-details.mjs`.
+
 ## 1.10.91 — Une même source EPG ne peut exister qu'une fois (blocage + fusion des doublons)
 
 Cédric, 2026-11-27 : « il y a plusieurs doublons sur les chaînes CGTN, cela ne devrait pas être possible. On ne doit pas pouvoir avoir deux chaînes avec le même EPG source ».

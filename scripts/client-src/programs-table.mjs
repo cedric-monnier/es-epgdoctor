@@ -116,10 +116,34 @@ function renderProgramsTable() {
       .join('');
     const when = p.start ? esc(tzDateTimeLabel(p.start)) : '\u2014';
     const cat = p.category && p.category.length ? esc(p.category.join(', ')) : '\u2014';
+    const title = p.title || t('tl_untitled');
+    // 1.10.92 : comme partout ailleurs (DNA, frise, vue semaine) : vignette dans la ligne, clic = d\u00e9tail (m\u00eame panneau que la frise).
+    const thumb = p.image_url
+      ? '<img class="repeated-thumb" src="' + esc(p.image_url) + '" loading="lazy" onerror="this.outerHTML=\\'<div class=&quot;repeated-thumb repeated-thumb-empty&quot;></div>\\'">'
+      : '<div class="repeated-thumb repeated-thumb-empty"></div>';
+    const startMs = Date.parse(p.start);
+    const endMs = Date.parse(p.end);
+    const range = (p.start ? esc(tzDateTimeLabel(p.start)) : '\u2014') + (p.end ? ' \u2192 ' + esc(tzDateTimeLabel(p.end)) : '');
+    const durMin = (!Number.isNaN(startMs) && !Number.isNaN(endMs) && endMs > startMs) ? Math.round((endMs - startMs) / 60000) : null;
+    let detail = '<div class="tl-details-img">' + (p.image_url ? '<img src="' + esc(p.image_url) + '" onerror="this.style.visibility=\\'hidden\\'">' : '') + '</div>';
+    detail += '<div class="tl-details-body">';
+    detail += '<div class="tl-details-title">' + esc(title) + '</div>';
+    if (p.subtitle) detail += '<div class="tl-details-subtitle">' + esc(p.subtitle) + '</div>';
+    detail += '<div class="tl-details-meta">' + range + (durMin != null ? ' \u00b7 ' + durMin + ' min' : '') + ' \u00b7 ' + esc(t('tl_genre_label')) + cat + '</div>';
+    if (p.description) detail += '<div class="tl-details-desc">' + esc(p.description) + '</div>';
+    if (tags) detail += '<div class="prog-detail-flags">' + tags + '</div>';
+    detail += '</div>';
     return (
-      '<div class="prog-row">' +
-      '<div class="prog-title">' + esc(p.title || t('tl_untitled')) + tags + '</div>' +
-      '<div class="prog-meta">' + when + ' \u00b7 ' + esc(t('programs_category_label')) + ' ' + cat + '</div>' +
+      '<div class="prog-row repeated-item">' +
+      '<button type="button" class="repeated-row" onclick="toggleRepeatedItem(this)">' +
+      thumb +
+      '<span class="prog-row-main">' +
+      '<span class="prog-title">' + esc(title) + tags + '</span>' +
+      '<span class="prog-meta">' + when + ' \u00b7 ' + esc(t('programs_category_label')) + ' ' + cat + '</span>' +
+      '</span>' +
+      '<span class="repeated-chevron">\u2304</span>' +
+      '</button>' +
+      '<div class="tl-details repeated-details hidden">' + detail + '</div>' +
       '</div>'
     );
   }).join('');

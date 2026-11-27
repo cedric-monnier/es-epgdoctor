@@ -540,6 +540,9 @@ details.raw pre{ font-size:11px; background:var(--bg); padding:10px; border-radi
 .repeated-row:hover{ background:var(--bg); }
 .repeated-thumb{ width:36px; height:36px; border-radius:6px; object-fit:cover; flex-shrink:0; background:var(--line); display:block; }
 .repeated-thumb-empty{ }
+.prog-row .repeated-thumb{ width:64px; height:36px; }
+.prog-row-main{ flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
+.prog-detail-flags{ margin-top:8px; display:flex; flex-wrap:wrap; gap:4px; }
 .repeated-title{ flex:1; min-width:0; font-size:12.5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .repeated-count{ flex-shrink:0; margin-left:0; }
 .repeated-chevron{ flex-shrink:0; width:14px; text-align:center; color:var(--gray); font-size:13px; }

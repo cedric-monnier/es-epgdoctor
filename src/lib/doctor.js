@@ -114,6 +114,8 @@ export function runDoctor(pivot, format, parseError) {
       end: p.end,
       category: p.category || [],
       image_url: p.image_url || null,
+      // 1.10.92 : pour le panneau de détail du tableau « Programmes » (description raccourcie pour ne pas alourdir le rapport).
+      description: p.description ? String(p.description).slice(0, 500) : null,
       flags: {
         missingTitle: false,
         missingDescription: !p.description || !p.description.trim(),
