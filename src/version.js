@@ -3,4 +3,4 @@
 // user-visible change ships; package.json's "version" should track it
 // too, though nothing reads that one at runtime.
 
-export const VERSION = '1.10.90';
+export const VERSION = '1.10.91';

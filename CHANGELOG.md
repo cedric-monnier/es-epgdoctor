@@ -6,6 +6,15 @@ instruction explicite de Cédric. Le numéro affiché dans le pied de page
 de l'app (`src/version.js`) doit toujours correspondre à la dernière
 entrée ci-dessous.
 
+## 1.10.91 — Une même source EPG ne peut exister qu'une fois (blocage + fusion des doublons)
+
+Cédric, 2026-11-27 : « il y a plusieurs doublons sur les chaînes CGTN, cela ne devrait pas être possible. On ne doit pas pouvoir avoir deux chaînes avec le même EPG source ».
+- Cause : le contrôle de doublon comparait l'adresse exacte ; les fiches CGTN (une par plateforme, créées avant la sélection multiple des plateformes) ne diffèrent que par un paramètre (`days=7` / `days=14`, `format=display`), donc passaient pour des sources distinctes. Résultat : 12 entrées pour 6 chaînes réelles.
+- Blocage : deux fiches sont la **même source** si leur adresse ne diffère que par `days`, ou si elles ont le même identifiant de chaîne chez le fournisseur sur le même serveur. Un nouveau contrôle sur une telle adresse retombe sur la fiche existante (qui garde son adresse) au lieu d'en créer une seconde.
+- Fusion des doublons existants : `POST /admin/merge-duplicate-sources` (master). **Sans corps, ou `{"dry_run": true}` : simple plan, rien n'est modifié.** `{"dry_run": false}` exécute : la fiche qui porte des données est conservée, les plateformes de distribution et les réglages manquants (logo, lecteur, FAST OKAST, Broadpeak) sont repris des doublons, les listes d'accès des comptes qui citaient un doublon reçoivent la fiche conservée, puis le doublon est supprimé.
+- Prudence : un doublon n'est supprimé **que s'il n'a aucune ligne en base** sous son propre identifiant ; sinon il est laissé et signalé. `deleteSourceAndAllData` n'est jamais utilisée pour cela (elle supprime aussi par channel_id, partagé avec la fiche conservée). Les clés API/MCP ne sont pas réécrites.
+- Tests : `scripts/verify-source-duplicates.mjs` (nouveau) ; `verify-okast-adbreaks.mjs` adapté (créer une 2ᵉ fiche pour la même source n'est plus possible, le cas d'une fiche ancienne en double reste couvert).
+
 ## 1.10.90 — Alerte Slack « source EPG en échec » dès le premier échec
 
 Cédric, 2026-11-27 : « franchement, si un EPG ne répond pas il ne faut pas attendre si longtemps ! je pense que ce mécanisme n'est pas le bon ».

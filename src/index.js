@@ -11,7 +11,7 @@ import { buildPostmanExports } from './lib/postman-export.js';
 import { resolveAuth } from './models/users.js';
 import { runRetentionCleanup } from './models/programs.js';
 import { handleDoctor } from './routes/doctor.js';
-import { handleListSources, handleUpdateSource, handleDeleteSource } from './routes/sources.js';
+import { handleListSources, handleUpdateSource, handleDeleteSource, handleMergeDuplicateSources } from './routes/sources.js';
 import { handleUsers, handlePresence, handleMigrateChannelUuid } from './routes/users.js';
 import { handleLogin, handleSendPasswordSetup, handleSetPassword, handleImpersonateUser } from './routes/auth.js';
 import { handleAssetRoute } from './routes/assets.js';
@@ -467,6 +467,10 @@ export default {
 
     if (pathname === '/admin/migrate-channel-uuid' && request.method === 'POST') {
       return handleMigrateChannelUuid(request, env, auth);
+    }
+
+    if (pathname === '/admin/merge-duplicate-sources' && request.method === 'POST') {
+      return handleMergeDuplicateSources(request, env);
     }
 
     if (pathname === '/admin/db-stats' && request.method === 'GET') {

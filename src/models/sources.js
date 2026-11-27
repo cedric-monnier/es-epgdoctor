@@ -89,6 +89,36 @@ export async function resolveChannelId(kv, { channelId, channelUuid }) {
   return { channelId: null, error: 'Paramètre requis : channel_id ou channel_uuid.', errorCode: 'MISSING_PARAM' };
 }
 
+
+// ---- 1.10.91 : une même source EPG ne peut exister qu'une fois ----
+// Cédric, 2026-11-27 : « on ne doit pas pouvoir avoir deux chaînes avec le même EPG source ».
+// Deux fiches sont la même source si leur adresse ne diffère que par la durée demandée (`days`), ou si elles
+// ont le même identifiant de chaîne chez le fournisseur sur le même serveur.
+export function sourceKey(url) {
+  try {
+    const u = new URL(String(url).trim());
+    const params = [...u.searchParams.entries()].filter(([k]) => k.toLowerCase() !== 'days').sort(([a], [b]) => a.localeCompare(b));
+    return u.host.toLowerCase() + u.pathname.replace(/\/+$/, '') + '?' + params.map(([k, v]) => k + '=' + v).join('&');
+  } catch { return String(url || '').trim(); }
+}
+export function sourceHost(url) {
+  try { return new URL(String(url).trim()).host.toLowerCase(); } catch { return ''; }
+}
+export function isSameSource(a, b) {
+  if (!a || !b) return false;
+  if (sourceKey(a.url) === sourceKey(b.url)) return true;
+  return !!(a.channelId && b.channelId && a.channelId === b.channelId && sourceHost(a.url) && sourceHost(a.url) === sourceHost(b.url));
+}
+/** Groupes de fiches qui désignent la même source (taille ≥ 2). */
+export function groupDuplicateSources(sources) {
+  const parent = sources.map((_, i) => i);
+  const find = (i) => (parent[i] === i ? i : (parent[i] = find(parent[i])));
+  for (let i = 0; i < sources.length; i++) for (let j = i + 1; j < sources.length; j++) if (isSameSource(sources[i], sources[j])) parent[find(j)] = find(i);
+  const groups = new Map();
+  sources.forEach((s, i) => { const r = find(i); if (!groups.has(r)) groups.set(r, []); groups.get(r).push(s); });
+  return [...groups.values()].filter((g) => g.length > 1);
+}
+
 export async function listSources(kv) {
   const ids = await getIndex(kv);
   // Parallel reads, not a sequential for-await loop — this used to
@@ -144,7 +174,12 @@ export async function upsertSource(kv, { url, name, provider, format, channelId,
   try {
     const cleanUrl = url.trim();
     const urlHash = await sha256Hex(cleanUrl);
-    const existingId = await kv.get(`sourceurl:${urlHash}`);
+    let existingId = await kv.get(`sourceurl:${urlHash}`);
+    let keepUrl = null; // adresse déjà enregistrée quand on retombe sur une fiche existante (même source, adresse un peu différente)
+    if (!existingId) {
+      const dup = (await listSources(kv)).find((x) => isSameSource({ url: cleanUrl, channelId }, x));
+      if (dup) { existingId = dup.id; keepUrl = dup.url; }
+    }
     const now = new Date().toISOString();
 
     if (existingId) {
@@ -152,7 +187,7 @@ export async function upsertSource(kv, { url, name, provider, format, channelId,
       const existing = raw ? JSON.parse(raw) : null;
       const updated = {
         id: existingId,
-        url: cleanUrl,
+        url: keepUrl || cleanUrl,
         name: name || existing?.name || cleanUrl,
         provider: provider || existing?.provider || null,
         // Same "keep the last known value if this call didn't pass

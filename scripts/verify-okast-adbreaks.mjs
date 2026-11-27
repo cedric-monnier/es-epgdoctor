@@ -222,7 +222,13 @@ check('stays quiet when all is fine', slackCalls.length === 2);
   check('hint is the last 4 chars and the length, not the key', !JSON.stringify(again).includes('spica-key') && keyHint('spica-key-abcd1234') === '\u20261234 (18 car.)');
 
   // two records for the same channelId: the sync uses the one that carries the OKAST setting and a key
-  const dup = await upsertSource(kv3, { url: 'https://epg.example/spica-bis', name: 'Spica bis', provider: 'okast', format: 'okast', channelId: 'spica', hasErrors: false });
+  // 1.10.91 : une 2e fiche pour la même source n'est plus créable (même serveur + même channelId) ; on garde le cas
+  // d'une fiche en double ANCIENNE, écrite directement, que la synchro doit continuer à bien choisir.
+  const blocked = await upsertSource(kv3, { url: 'https://epg.example/spica-bis', name: 'Spica bis', provider: 'okast', format: 'okast', channelId: 'spica', hasErrors: false });
+  check('creating a second record for the same source returns the existing one', blocked.id === first.id);
+  const dup = { id: 'legacy-dup', url: 'https://epg.example/spica-bis', name: 'Spica bis', channelId: 'spica', lastCheckedAt: new Date().toISOString() };
+  await kv3.put('source:' + dup.id, JSON.stringify(dup));
+  await kv3.put('sources:index', JSON.stringify([...JSON.parse(await kv3.get('sources:index')), dup.id]));
   const all2 = await listSources(kv3);
   const picked = pickOkastSource(all2, 'spica');
   check('duplicate records: picks the one with the FAST uuid and key', picked && picked.id === first.id && dup.id !== first.id);

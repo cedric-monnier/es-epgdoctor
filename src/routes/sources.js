@@ -5,6 +5,7 @@
 
 import { listSources, deleteSourceAndAllData, updateSourceLogo, updateSourcePlayerUrl, updateSourceOkastFastChannelUuid, setSourceOkastApiKey, updateSourceBroadpeakServices, updateSourceDistributionPlatforms, getSourceBroadpeakServices } from '../models/sources.js';
 import { json, requireKv } from '../lib/http.js';
+import { mergeDuplicateSources } from '../models/source-duplicates.js';
 
 export async function handleListSources(request, env, auth) {
   const kvError = requireKv(env);
@@ -153,4 +154,17 @@ export async function handleDeleteSource(request, env, pathname) {
   const report = await deleteSourceAndAllData(env, id);
   if (!report) return json({ error: 'Source introuvable.' }, 404);
   return json({ deleted: true, report });
+}
+
+// POST /admin/merge-duplicate-sources — 1.10.91. Corps : {"dry_run": false} pour exécuter ; par défaut (ou {}), simple plan.
+export async function handleMergeDuplicateSources(request, env) {
+  const kvError = requireKv(env);
+  if (kvError) return kvError;
+  let body = {};
+  try { body = await request.json(); } catch { /* corps vide = plan seulement */ }
+  try {
+    return json(await mergeDuplicateSources(env, { dryRun: body.dry_run !== false }));
+  } catch (e) {
+    return json({ error: e && e.message ? e.message : String(e) }, 500);
+  }
 }
