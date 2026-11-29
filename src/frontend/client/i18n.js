@@ -1569,7 +1569,7 @@ function t(key) {
   if (!entry) return key; // never throws, never shows blank — the raw key is at least a visible signal something's missing
   const txt = entry[CURRENT_LOCALE] || entry.fr || key;
   // 2026-11-10 : en mode heure locale, les libellés "UTC" suivent le fuseau affiché.
-  return (typeof tzIsLocal === 'function' && tzIsLocal() && typeof txt === 'string' && !I18N_KEEP_UTC[key]) ? txt.replace(/\bUTC\b/g, tzLabel()) : txt;
+  return (typeof tzIsLocal === 'function' && tzIsLocal() && typeof txt === 'string' && !I18N_KEEP_UTC[key]) ? txt.replace(/\\bUTC\\b/g, tzLabel()) : txt;
 }
 
 function getLocale() {

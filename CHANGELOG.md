@@ -6,6 +6,14 @@ instruction explicite de Cédric. Le numéro affiché dans le pied de page
 de l'app (`src/version.js`) doit toujours correspondre à la dernière
 entrée ci-dessous.
 
+## 1.10.94 — Heure locale : les textes « UTC » suivent enfin le fuseau choisi
+
+Cédric, 2026-11-29 : « j'ai mis l'interface en heure locale, toutefois j'ai toujours des heures affichées en UTC dans la UI ».
+- Cause : en mode heure locale, `t()` remplace le mot « UTC » des libellés par le fuseau affiché (CET…), mais la regex `/\bUTC\b/` était écrite dans un gabarit JS entre backticks (`i18n.js`) où `\b` devient un caractère « retour arrière » : elle ne correspondait jamais, donc tous les textes restaient en « UTC » (aide de la frise « Times in UTC… », aide de la vue semaine, titre du saut de date, colonnes « Heure (UTC) » du player, etc.).
+- Correction : `\\b` dans `src/frontend/client/i18n.js`. Les heures elles-mêmes (frise, détail, semaine) étaient déjà converties ; seuls les libellés étaient faux. Le libellé « UTC » du sélecteur de fuseau et le texte des totaux bruts Broadpeak (réellement en UTC) ne changent pas.
+- Le test balaie aussi tous les modules client à la recherche d'un caractère « retour arrière » : aucun autre cas.
+- Test : `scripts/verify-i18n-utc-label.mjs`.
+
 ## 1.10.93 — Relecture des EPG toutes les 6 heures
 
 Cédric, 2026-11-27 : « on devrait relire les EPG plus souvent ».
